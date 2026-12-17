@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition System — Проект</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --bg-soft: #121936;
+            --card: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #e8ecf8;
+            --muted: #98a2c3;
+            --accent: #6c8cff;
+            --accent-2: #a855f7;
+            --accent-3: #22d3ee;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Фоновое свечение */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(600px circle at 15% 10%, rgba(108, 140, 255, 0.15), transparent 60%),
+                radial-gradient(600px circle at 85% 20%, rgba(168, 85, 247, 0.12), transparent 60%),
+                radial-gradient(700px circle at 50% 90%, rgba(34, 211, 238, 0.08), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ---------- HEADER / HERO ---------- */
+        header {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--muted);
+            background: var(--card);
+            margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.4rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent-2) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            color: var(--muted);
+            max-width: 720px;
+            margin: 0 auto 36px;
+            font-weight: 300;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 26px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.25s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            box-shadow: 0 8px 30px rgba(108, 140, 255, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(108, 140, 255, 0.5);
+        }
+
+        .btn-ghost {
+            border-color: var(--border);
+            color: var(--text);
+            background: var(--card);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ---------- SECTION ---------- */
+        section {
+            padding: 70px 0;
+            position: relative;
+        }
+
+        .section-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-3);
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 24px;
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: var(--muted);
+            max-width: 820px;
+        }
+
+        /* ---------- STATS ---------- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-top: 40px;
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px 22px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            background: rgba(108, 140, 255, 0.06);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* ---------- PIPELINE ---------- */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 40px;
+        }
+
+        .pipeline-step {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px 22px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-step:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            font-weight: 800;
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .pipeline-step h3 {
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+        }
+
+        .pipeline-step p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* ---------- COMPONENTS ---------- */
+        .components {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+            margin-top: 40px;
+        }
+
+        .component-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .component-card:hover {
+            border-color: var(--accent-2);
+            transform: translateY(-4px);
+        }
+
+        .component-icon {
+            font-size: 28px;
+            margin-bottom: 14px;
+        }
+
+        .component-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .component-card p {
+            font-size: 14.5px;
+            color: var(--muted);
+        }
+
+        /* ---------- CODE / START ---------- */
+        .code-block {
+            background: #0a0f22;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #b8c4e0;
+            overflow-x: auto;
+            margin: 14px 0;
+        }
+
+        .code-block .cmd { color: var(--accent-3); }
+
+        ol.steps {
+            list-style: none;
+            counter-reset: step;
+            margin-top: 36px;
+        }
+
+        ol.steps li {
+            counter-increment: step;
+            position: relative;
+            padding: 18px 0 18px 64px;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        ol.steps li:last-child { border-bottom: none; }
+
+        ol.steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 18px;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        ol.steps li strong { color: var(--text); }
+
+        /* ---------- FOOTER ---------- */
+        footer {
+            padding: 50px 0;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* ---------- АНИМАЦИЯ ПОЯВЛЕНИЯ ---------- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- HERO -->
+        <header>
+            <div class="badge">🔬 Computer Vision · Deep Learning</div>
+            <h1>Face Recognition System</h1>
+            <p class="subtitle">
+                Система распознавания лиц: детекция, выравнивание по ориентирам
+                с помощью Stacked Hourglass и распознавание по эмбеддингам EfficientNet-B0.
+            </p>
+            <div class="hero-buttons">
+                <a class="btn btn-primary" href="https://github.com/ihavenoreflection/Face-recognition-system" target="_blank" rel="noopener">
+                    ⭐ GitHub репозиторий
+                </a>
+                <a class="btn btn-ghost" href="#start">🚀 Как запустить</a>
+            </div>
+        </header>
+
+        <!-- ОПИСАНИЕ -->
+        <section class="reveal" id="about">
+            <div class="section-label">О проекте</div>
+            <h2>Полный пайплайн обработки лиц</h2>
+            <p class="lead">
+                В репозитории представлены Jupyter-ноутбуки, реализующие полный цикл:
+                от детекции и разметки ориентиров до получения эмбеддингов лиц
+                для распознавания по косинусному сходству. В качестве детектора
+                использовался MTCNN; выравнивание выполняется предсказанием
+                heatmap'ов разметки (архитектура Stacked Hourglass) и поворотом
+                аффинным преобразованием; эмбеддинги извлекаются предобученным
+                на ImageNet EfficientNet-B0. Модель способна различать как уже
+                знакомые лица, так и совершенно новые, которых не видела.
+            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">22 000</div>
+                    <div class="stat-label">изображений CelebA</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">MTCNN</div>
+                    <div class="stat-label">детектор лиц</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">Stacked Hourglass</div>
+                    <div class="stat-label">выравнивание по landmarks</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">EfficientNet-B0</div>
+                    <div class="stat-label">эмбеддинги лиц</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПАЙПЛАЙН -->
+        <section class="reveal" id="pipeline">
+            <div class="section-label">Pipeline</div>
+            <h2>Этапы обработки</h2>
+            <div class="pipeline">
+                <div class="pipeline-step">
+                    <div class="step-num">1</div>
+                    <h3>Детекция</h3>
+                    <p>MTCNN находит лицо на изображении и возвращает bounding box.</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">2</div>
+                    <h3>Landmarks</h3>
+                    <p>Stacked Hourglass предсказывает heatmap'ы ориентиров лица.</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">3</div>
+                    <h3>Выравнивание</h3>
+                    <p>Аффинное преобразование поворачивает и центрирует лицо по ориентирам.</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">4</div>
+                    <h3>Эмбеддинги</h3>
+                    <p>EfficientNet-B0 (ImageNet) извлекает векторное представление лица.</p>
+                </div>
+                <div class="pipeline-step">
+                    <div class="step-num">5</div>
+                    <h3>Распознавание</h3>
+                    <p>Сравнение по косинусному сходству — работает и для новых лиц.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- КОМПОНЕНТЫ -->
+        <section class="reveal" id="components">
+            <div class="section-label">Компоненты</div>
+            <h2>Что внутри репозитория</h2>
+            <div class="components">
+                <div class="component-card">
+                    <div class="component-icon">🧭</div>
+                    <h3>FaceAlignment.ipynb</h3>
+                    <p>Выравнивание лиц на основе предсказанных ориентиров (landmarks).</p>
+                </div>
+                <div class="component-card">
+                    <div class="component-icon">🧠</div>
+                    <h3>FaceRecognition_and_ArcFace.ipynb</h3>
+                    <p>Построение и обучение модели распознавания лиц, а также её тестирование.</p>
+                </div>
+                <div class="component-card">
+                    <div class="component-icon">⚙️</div>
+                    <h3>FR_full_pipeline.ipynb</h3>
+                    <p>Объединяет все этапы в один полный пайплайн для удобного запуска.</p>
+                </div>
+                <div class="component-card">
+                    <div class="component-icon">📜</div>
+                    <h3>Скрипты (.py)</h3>
+                    <p>Вспомогательные скрипты для предварительной обработки данных: фильтрация, обрезка, работа с разметкой.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- СТАРТ -->
+        <section class="reveal" id="start">
+            <div class="section-label">Старт</div>
+            <h2>Как запустить проект</h2>
+            <p class="lead">
+                Для запуска ноутбуков понадобится Python 3.12, Google Colab / Jupyter
+                и скачанный датасет CelebA. Пути к данным в ноутбуках и скриптах
+                могут потребовать корректировки.
+            </p>
+
+            <ol class="steps">
+                <li><strong>Клонируйте репозиторий</strong> и перейдите в папку проекта.
+                    <div class="code-block">
+<span class="cmd">git clone</span> https://github.com/ihavenoreflection/Face-recognition-system.git<br>
+<span class="cmd">cd</span> Face-recognition-system
+                    </div>
+                </li>
+                <li><strong>Скачайте CelebA_Dataset</strong> (папки <code>anno</code> и <code>eval</code> тоже).</li>
+                <li><strong>Отберите изображения</strong> и разделите на train/val с помощью скрипта и файла <code>selected_faces.csv</code> — получится две папки.</li>
+                <li><strong>Запустите <code>script_crop.py</code></strong> — появятся ещё две папки (предыдущие можно удалить). Архивируйте их и положите архивы в корневую папку проекта <code>FR_project</code> на Google Disk.</li>
+                <li><strong>Запустите <code>script_landmarks_cropped.py</code></strong> — он создаст папку с пересчитанными координатами; переместите её на Google Disk в папку проекта.</li>
+                <li><strong>Положите на Google Disk три ноутбука</strong> и запускайте ячейки <code>FaceAlignment</code>. Результат: обученная Stacked Hourglass и папка с выровненными лицами, разбитыми на выборки.</li>
+                <li><strong>Положите в папку проекта файл <code>identity_celebA.txt</code></strong> (из <code>anno</code>) и запустите <code>FaceRecognition_and_ArcFace</code> — появятся обученные модели для распознавания.</li>
+                <li><strong>Запустите <code>FR_full_pipeline</code></strong> — демонстрация работы: модель отличает любые лица друг от друга. В качестве тестового фото можно взять любое фото с лицами людей.</li>
+            </ol>
+
+            <p style="margin-top: 30px; color: var(--muted); font-size: 14px;">
+                Ссылка на датасет CelebA:
+                <a href="https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html" target="_blank" rel="noopener" style="color: var(--accent);">
+                    mmlab.ie.cuhk.edu.hk/projects/CelebA.html
+                </a>
+            </p>
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>
+                Face Recognition System · MIT License ·
+                <a href="https://github.com/ihavenoreflection/Face-recognition-system" target="_blank" rel="noopener">GitHub</a>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Плавное появление секций при скролле
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(el => observer.observe(el));
+    </script>
+
+</body>
+</html>
